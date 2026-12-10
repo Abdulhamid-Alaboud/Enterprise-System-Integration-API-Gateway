@@ -1,0 +1,59 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: ep_gateway_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: gateway_user
+      POSTGRES_PASSWORD: gateway_password
+      POSTGRES_DB: integration_gateway
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U gateway_user -d integration_gateway"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  itsm-webhook:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: ep_itsm_webhook_receiver
+    restart: unless-stopped
+    command: ["uvicorn", "webhook_receiver.main:app", "--host", "0.0.0.0", "--port", "8001"]
+    ports:
+      - "8001:8001"
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8001/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+
+  api-gateway:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: ep_api_gateway
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      itsm-webhook:
+        condition: service_healthy
+    environment:
+      APP_NAME: Enterprise System Integration API Gateway
+      APP_VERSION: 1.0.0
+      ENVIRONMENT: production
+      LOG_LEVEL: INFO
+      API_KEY: ep-gateway-secret-key-2026
+      DATABASE_URL: postgresql+psycopg2://gateway_user:gateway_password@postgres:5432/integration_gateway
+      ITSM_WEBHOOK_URL: http://itsm-webhook:8001/webhooks/itsm
+      WEBHOOK_TIMEOUT_SECONDS: "5.0"
+    ports:
+      - "8000:8000"
+
+volumes:
+  pgdata:
