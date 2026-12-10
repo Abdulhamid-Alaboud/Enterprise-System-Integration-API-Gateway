@@ -1,7 +1,6 @@
 # Enterprise System Integration API Gateway
 
-> **CV Alignment:** *System Integration & ITSM/Order API Gateway | Python (FastAPI), REST APIs, JSON/XML, Docker (2026)*  
-> Built an integration service connecting order/ticketing and inventory systems via RESTful APIs with OpenAPI/Swagger documentation, SQL persistence, automated unit/CI tests, and Docker containerization.
+An enterprise integration service connecting ITSM ticketing (GLPI / ServiceNow) and ERP order/inventory systems via RESTful APIs (JSON & SAP-ECC XML), with OpenAPI/Swagger documentation, SQL persistence, automated unit/CI tests, and Docker containerization.
 
 [![CI Pipeline](https://img.shields.io/badge/CI-GitHub%20Actions-2088FF?logo=githubactions&logoColor=white)](.github/workflows/ci.yml)
 [![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)](requirements.txt)
